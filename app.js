@@ -21,6 +21,21 @@
 
   function pad(n) { return String(n).padStart(2, "0"); }
 
+  /* Real profile photo when data.js names one, otherwise a monogram tile. */
+  function avatarNode(link, cls) {
+    if (link.avatar) {
+      var img = el("img", cls);
+      img.src = link.avatar;
+      img.alt = link.label + " profile photo";
+      img.width = 128;
+      img.height = 128;
+      img.loading = "lazy";
+      img.decoding = "async";
+      return img;
+    }
+    return el("span", cls + " avatar-mono", (link.label || "?").charAt(0));
+  }
+
   function renderShell() {
     var top = document.getElementById("social-top");
     if (top) {
@@ -44,6 +59,23 @@
     var year = document.getElementById("year");
     if (year) year.textContent = String(new Date().getFullYear());
 
+    var follow = document.getElementById("follow-list");
+    if (follow) {
+      links.forEach(function (link) {
+        var li = el("li");
+        var a = el("a", "link-row");
+        a.href = link.url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.appendChild(avatarNode(link, "link-avatar"));
+        a.appendChild(el("span", "link-name", link.label));
+        a.appendChild(el("span", "link-handle", link.handle || ""));
+        a.appendChild(el("span", "link-go", "Open ↗"));
+        li.appendChild(a);
+        follow.appendChild(li);
+      });
+    }
+
     var list = document.getElementById("link-list");
     if (list) {
       links.forEach(function (link) {
@@ -52,7 +84,10 @@
         a.href = link.url;
         a.target = "_blank";
         a.rel = "noopener";
-        a.appendChild(el("span", null, link.label));
+        var lead = el("span", "link-lead");
+        lead.appendChild(avatarNode(link, "link-avatar link-avatar-sm"));
+        lead.appendChild(el("span", null, link.label));
+        a.appendChild(lead);
         a.appendChild(el("span", "link-arrow", "↗"));
         li.appendChild(a);
         list.appendChild(li);
@@ -166,8 +201,31 @@
     });
   }
 
+  /* The hero film only downloads when motion is welcome and the hero is on screen. */
+  function initFilm() {
+    var clip = document.querySelector(".hero-clip");
+    if (!clip || !clip.dataset.src) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    function start() {
+      if (!clip.currentSrc) clip.src = clip.dataset.src;
+      var p = clip.play();
+      if (p && p.catch) p.catch(function () {});
+      clip.classList.add("is-live");
+    }
+
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) start(); else clip.pause();
+      }, { threshold: 0.05 }).observe(clip.parentNode);
+    } else {
+      start();
+    }
+  }
+
   renderShell();
   renderFilters();
   renderApps();
   renderPosts();
+  initFilm();
 })();

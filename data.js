@@ -5,10 +5,11 @@ window.SITE_DATA = {
     about:
       "I build small, fast tools for Android and Windows. Not a company — one person who " +
       "gets annoyed by bad software and fixes it. Everything here is free, and stays free.",
+    /* avatar: a file in assets/ — leave empty to show the letter monogram instead */
     links: [
-      { label: "Instagram", url: "https://www.instagram.com/elvinvoss12/" },
-      { label: "Facebook", url: "https://www.facebook.com/sarkarexe12/" },
-      { label: "Telegram", url: "https://t.me/sarkarexe" }
+      { label: "Instagram", handle: "@elvinvoss12", url: "https://www.instagram.com/elvinvoss12/", avatar: "assets/ig.jpg" },
+      { label: "Facebook", handle: "/sarkarexe12", url: "https://www.facebook.com/sarkarexe12/", avatar: "assets/fb.jpg" },
+      { label: "Telegram", handle: "@sarkarexe", url: "https://t.me/sarkarexe", avatar: "" }
     ]
   },
 

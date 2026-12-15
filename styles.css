@@ -32,8 +32,16 @@ body {
   font-size: calc(16px * var(--site-type, 1));
   line-height: 1.6;
   font-weight: 450;
+  font-optical-sizing: auto;
+  font-variant-ligatures: common-ligatures contextual;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-wrap: pretty;
 }
+
+h1, h2, h3 { text-wrap: balance; }
 
 .mono { font-family: var(--site-font); font-variant-numeric: tabular-nums; letter-spacing: .14em; text-transform: uppercase; }
 
@@ -96,8 +104,27 @@ img { max-width: 100%; display: block; }
 
 .hero {
   position: relative; overflow: hidden;
-  background: var(--paper) url("assets/hero.jpg") center / cover no-repeat;
+  background: var(--paper) url("assets/fight.jpg") center / cover no-repeat;
   padding: calc(var(--edge) * 2.2) var(--gutter) calc(var(--edge) * 2.6);
+}
+
+/* ---------- hero film ---------- */
+
+.hero-film { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.hero-clip {
+  position: absolute; inset: -2%;
+  width: 104%; height: 104%; object-fit: cover;
+  opacity: 0;
+  filter: grayscale(1) contrast(1.06) brightness(1.12);
+  transition: opacity calc(var(--slow) * 1.6) ease;
+}
+.hero-clip.is-live { opacity: .34; }
+/* The scrim keeps every word on the film at full contrast. */
+.hero-scrim {
+  position: absolute; inset: 0; display: block;
+  background:
+    linear-gradient(180deg, rgba(233,230,225,.82) 0%, rgba(233,230,225,.58) 42%, rgba(233,230,225,.88) 100%),
+    radial-gradient(120% 90% at 78% 40%, rgba(233,230,225,.72), rgba(233,230,225,0) 62%);
 }
 .hero-inner {
   position: relative; z-index: 1;
@@ -118,9 +145,12 @@ img { max-width: 100%; display: block; }
   margin: calc(var(--edge) * .4) 0;
   /* "SARKAREXE" in this face runs ~7.7em wide, so the size is capped by the real gutter. */
   font-size: min(13vw, calc((min(100vw, 1320px) - 2 * var(--gutter) - 12px) / 7.7));
-  font-weight: 850; line-height: .82; letter-spacing: -.02em;
+  font-weight: 850; font-variation-settings: "wght" 900;
+  line-height: .82; letter-spacing: -.035em;
   font-stretch: 118%; text-transform: uppercase;
 }
+/* Misregistered ink echo — a shadow, not a second element, so it never widens the line. */
+.hero-word { text-shadow: 5px 5px 0 rgba(13, 13, 12, .13), 10px 10px 0 rgba(13, 13, 12, .06); }
 .hero-actions {
   grid-column: 1 / -1;
   display: flex; align-items: center; gap: 28px; flex-wrap: wrap;
@@ -286,7 +316,58 @@ img { max-width: 100%; display: block; }
   transition: padding-left var(--fast), background var(--fast);
 }
 .link-anchor:hover { padding-left: 14px; background: var(--site-surface); }
+.link-lead { display: flex; align-items: center; gap: 14px; }
+.link-avatar-sm { width: 34px; height: 34px; }
+.link-avatar-sm.avatar-mono { font-size: calc(15px * var(--site-type, 1)); }
 .link-arrow { letter-spacing: 0; color: var(--site-muted); }
+
+/* ---------- follow band ---------- */
+
+.follow { padding: calc(var(--edge) * 3) var(--gutter); border-top: 1px solid var(--ink); }
+.follow-head {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+  margin-bottom: calc(var(--edge) * 1.2);
+}
+.follow-title {
+  margin: 0; font-size: clamp(30px, 5.4vw, 72px); font-weight: 850; line-height: .95;
+  letter-spacing: -.01em; font-stretch: 112%; text-transform: uppercase;
+}
+.follow-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+.link-row {
+  display: grid; grid-template-columns: 62px minmax(0, auto) 1fr auto; align-items: center; gap: 22px;
+  padding: calc(var(--edge) * .8) 18px; border-bottom: 1px solid var(--site-border);
+  color: var(--ink); text-decoration: none;
+  transition: background var(--fast), color var(--fast), padding-left var(--fast);
+}
+.link-row:hover { background: var(--ink); color: var(--site-on-accent); padding-left: 34px; }
+
+/* The real profile photo, unfiltered, so it matches the account it came from. */
+.link-avatar {
+  width: 62px; height: 62px; object-fit: cover; border-radius: 50%;
+  background: var(--site-surface); border: 1px solid var(--site-border);
+  transition: transform var(--fast), border-color var(--fast), box-shadow var(--fast);
+}
+.link-row:hover .link-avatar { transform: scale(1.07); border-color: var(--site-on-accent); box-shadow: 0 0 0 4px rgba(244,242,239,.14); }
+.avatar-mono {
+  display: grid; place-items: center; border-radius: 50%;
+  font-size: calc(22px * var(--site-type, 1)); font-weight: 800; text-transform: uppercase;
+  background: var(--site-surface); color: var(--ink);
+}
+.link-row:hover .avatar-mono { background: rgba(244,242,239,.14); color: var(--site-on-accent); }
+.link-name {
+  font-size: clamp(24px, 4.4vw, 46px); font-weight: 800; line-height: 1;
+  letter-spacing: .02em; font-stretch: 110%; text-transform: uppercase;
+}
+.link-handle {
+  font-size: calc(12px * var(--site-type, 1)); letter-spacing: .18em; text-transform: uppercase;
+  color: var(--site-muted); text-align: right;
+}
+.link-go {
+  font-size: calc(11px * var(--site-type, 1)); font-weight: 700; letter-spacing: .2em; text-transform: uppercase;
+  border: 1px solid var(--ink); padding: 11px 18px; white-space: nowrap;
+}
+.link-row:hover .link-handle, .link-row:hover .link-go { color: rgba(244, 242, 239, .75); }
+.link-row:hover .link-go { border-color: var(--site-on-accent); }
 
 /* ---------- footer ---------- */
 
@@ -319,6 +400,11 @@ img { max-width: 100%; display: block; }
   .hero-inner { grid-template-columns: 1fr; }
   .perks { grid-template-columns: 1fr; }
   .announce-links { display: none; }
+  .link-row { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 14px; row-gap: 6px; }
+  .link-avatar { width: 44px; height: 44px; grid-area: 1 / 1 / 3 / 2; align-self: center; }
+  .link-name { grid-area: 1 / 2 / 2 / 3; }
+  .link-handle { grid-area: 2 / 2 / 3 / 3; text-align: left; }
+  .link-go { grid-area: 1 / 3 / 3 / 4; align-self: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -327,4 +413,7 @@ img { max-width: 100%; display: block; }
     transition-duration: calc(var(--site-motion) * 0ms) !important;
     animation-duration: calc(var(--site-motion) * 0ms) !important;
   }
+  /* No motion requested: the still frame stays, the film never loads. */
+  .hero-clip { display: none; }
+  .hero-scrim { background: linear-gradient(180deg, rgba(233,230,225,.86), rgba(233,230,225,.78)); }
 }
