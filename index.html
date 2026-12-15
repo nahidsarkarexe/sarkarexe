@@ -1,77 +1,155 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Saad — অ্যাপ ডাউনলোড ও পোস্ট</title>
-<meta name="description" content="Saad-এর নিজের হাতে বানানো অ্যাপের ডাউনলোড পেজ এবং ব্যক্তিগত পোস্টের সংগ্রহ।">
-<meta property="og:title" content="Saad — অ্যাপ ও পোস্ট">
-<meta property="og:description" content="নিজের হাতে বানানো অ্যাপ ডাউনলোড করুন, পড়ুন তার পোস্ট।">
+<title>SARKAREXE — Apps &amp; Posts</title>
+<meta name="description" content="SARKAREXE — free apps built by hand for Android and Windows, plus notes on how they are made. No sign-up, no charge.">
+<meta property="og:title" content="SARKAREXE — Apps & Posts">
+<meta property="og:description" content="Free apps built by hand for Android and Windows, and notes on how they are made.">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0c0d'/%3E%3Ctext x='32' y='44' font-family='monospace' font-size='34' font-weight='700' fill='%23b8ff2e' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230d0d0c'/%3E%3Ctext x='32' y='45' font-family='Helvetica,Arial' font-size='38' font-weight='700' fill='%23e9e6e1' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<a class="skip" href="#main">মূল কনটেন্টে যান</a>
+<a class="skip" href="#main">Skip to content</a>
 
-<header class="topbar">
-  <a class="brand" href="#top">
-    <span class="brand-mark" aria-hidden="true">S</span>
-    <span class="brand-name">Saad</span>
-  </a>
-  <nav aria-label="প্রধান মেনু">
-    <a href="#apps">ডাউনলোড</a>
-    <a href="#posts">পোস্ট</a>
-    <a href="#about">যোগাযোগ</a>
+<div class="announce">
+  <span>Free downloads · No sign-up · Built by hand</span>
+  <ul class="announce-links" id="social-top" aria-label="Social links"></ul>
+</div>
+
+<header class="nav">
+  <nav class="nav-menu" aria-label="Primary">
+    <a href="#apps">Apps</a>
+    <a href="#posts">Posts</a>
+    <a href="#about">About</a>
   </nav>
+  <a class="wordmark" href="#top">SARKAREXE</a>
+  <p class="nav-meta mono" id="nav-meta">Est. 2026</p>
 </header>
 
 <main id="main">
 
   <section class="hero" id="top">
-    <p class="eyebrow mono">maker · coder · blogger</p>
-    <h1 class="display">নিজের হাতে<br><em>বানানো</em> জিনিস</h1>
-    <p class="lede">এখানে আমার বানানো অ্যাপ সরাসরি ডাউনলোড করুন, আর পড়ুন আমার লেখা পোস্ট।</p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="#apps">অ্যাপ দেখুন</a>
-      <a class="btn btn-ghost" href="#posts">পোস্ট পড়ুন</a>
+    <div class="hero-inner">
+      <p class="stack">
+        <span>Software</span>
+        <span>that gets</span>
+        <span>out of the way.</span>
+      </p>
+
+      <h1 class="hero-word">SARKAREXE</h1>
+
+      <div class="hero-actions">
+        <a class="btn btn-solid" href="#apps">Get the apps</a>
+        <a class="btn-link" href="#posts">Read the posts</a>
+      </div>
+
+      <p class="stack stack-right">
+        <span>New</span>
+        <span>releases</span>
+        <span>2026</span>
+      </p>
     </div>
   </section>
 
-  <section id="apps" class="section">
-    <div class="section-head">
-      <h2>ডাউনলোড</h2>
-      <p class="section-note mono" id="apps-count"></p>
-    </div>
-    <div class="app-grid" id="app-list"></div>
+  <section class="cats" aria-label="Browse by platform">
+    <article class="cat">
+      <span class="cat-thumb" data-kind="APK" aria-hidden="true"></span>
+      <div>
+        <h3>Android</h3>
+        <p>APK files you can install straight from your phone.</p>
+        <a class="cat-link" href="#apps" data-filter="APK">Browse Android <span aria-hidden="true">→</span></a>
+      </div>
+    </article>
+    <article class="cat">
+      <span class="cat-thumb" data-kind="EXE" aria-hidden="true"></span>
+      <div>
+        <h3>Windows</h3>
+        <p>Single .exe builds. Double-click, no installer.</p>
+        <a class="cat-link" href="#apps" data-filter="EXE">Browse Windows <span aria-hidden="true">→</span></a>
+      </div>
+    </article>
+    <article class="cat">
+      <span class="cat-thumb" data-kind="ALL" aria-hidden="true"></span>
+      <div>
+        <h3>Archive</h3>
+        <p>Older versions kept around in case you need them.</p>
+        <a class="cat-link" href="#apps" data-filter="ALL">See everything <span aria-hidden="true">→</span></a>
+      </div>
+    </article>
   </section>
 
-  <section id="posts" class="section">
+  <section class="statement">
+    <div class="statement-copy">
+      <p class="eyebrow">The way I work</p>
+      <h2 class="display">Built<br>by hand</h2>
+      <p class="body">I am not a company. I build the tools I want to use, test them on a real phone
+        and a real desktop, and give them away. No accounts, no ads, nothing that phones home.</p>
+      <a class="btn btn-solid" href="#apps">See what is free</a>
+    </div>
+    <figure class="statement-art">
+      <img src="assets/band.jpg" alt="Monochrome studio composition of curved plinths and draped fabric" loading="lazy">
+    </figure>
+  </section>
+
+  <section class="perks" aria-label="What you get">
+    <div class="perk">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m0 0-4-4m4 4 4-4M4 20h16"/></svg>
+      <p><strong>Direct download</strong><span>The file, nothing in between.</span></p>
+    </div>
+    <div class="perk">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11H4zM4 8l3-4h10l3 4M10 12h4"/></svg>
+      <p><strong>No sign-up</strong><span>No email, no account, no tracking.</span></p>
+    </div>
+    <div class="perk">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
+      <p><strong>Tested first</strong><span>Emulator, then a real device.</span></p>
+    </div>
+    <div class="perk">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18"/></svg>
+      <p><strong>Free forever</strong><span>Hosted on GitHub Pages. No paywall.</span></p>
+    </div>
+  </section>
+
+  <section class="section" id="apps">
     <div class="section-head">
-      <h2>পোস্ট</h2>
+      <h2 class="section-title">Best of SARKAREXE</h2>
+      <p class="filters mono" id="filters" role="group" aria-label="Filter by platform"></p>
+    </div>
+    <div class="app-grid" id="app-grid"></div>
+  </section>
+
+  <section class="section section-alt" id="posts">
+    <div class="section-head">
+      <h2 class="section-title">From the journal</h2>
       <p class="section-note mono" id="posts-count"></p>
     </div>
     <ol class="post-list" id="post-list"></ol>
   </section>
 
-  <section id="about" class="section">
+  <section class="section" id="about">
     <div class="section-head">
-      <h2>আমার সম্পর্কে</h2>
+      <h2 class="section-title">About</h2>
     </div>
     <div class="about-grid">
       <p class="about-text" id="about-text"></p>
-      <ul class="link-list" id="link-list" aria-label="সোশ্যাল লিঙ্ক"></ul>
+      <div>
+        <p class="eyebrow">Find me</p>
+        <ul class="link-list" id="link-list" aria-label="Social accounts"></ul>
+      </div>
     </div>
   </section>
 
 </main>
 
 <footer class="footer">
-  <span class="mono">© <span id="year"></span> Saad</span>
-  <span class="mono footer-tag">তৈরি Qoder Sites-এ</span>
+  <p class="footer-mark">SARKAREXE</p>
+  <p class="mono">© <span id="year"></span> — everything here is free to take.</p>
 </footer>
 
 <script src="data.js"></script>

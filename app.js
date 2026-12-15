@@ -1,166 +1,173 @@
 (function () {
-  var D = window.SITE_DATA || {};
-  var apps = D.apps || [];
-  var posts = (D.posts || []).slice().sort(function (a, b) {
-    return (b.date || "").localeCompare(a.date || "");
-  });
-  var links = (D.profile && D.profile.links ? D.profile.links : []).filter(function (l) {
-    return l.url && /^https?:\/\//i.test(l.url);
-  });
+  var data = window.SITE_DATA || { profile: {}, apps: [], posts: [] };
+  var apps = (data.apps || []).slice().sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); });
+  var posts = (data.posts || []).slice().sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); });
+  var links = data.profile.links || [];
+  var activeFilter = "ALL";
 
   function el(tag, cls, text) {
-    var n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
-    return n;
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
   }
 
-  var BN_DATE = new Intl.DateTimeFormat("bn-BD", { day: "numeric", month: "long", year: "numeric" });
-  function niceDate(iso) {
-    if (!iso) return "";
-    var d = new Date(iso + "T00:00:00");
-    return isNaN(d) ? iso : BN_DATE.format(d);
+  function fmtDate(value) {
+    if (!value) return "";
+    var date = new Date(value + "T00:00:00");
+    if (isNaN(date)) return value;
+    return date.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
   }
 
-  /* ---------- apps ---------- */
+  function pad(n) { return String(n).padStart(2, "0"); }
 
-  var appList = document.getElementById("app-list");
-  var appsCount = document.getElementById("apps-count");
-  var activeFilter = "ALL";
-  var KIND_LABEL = { APK: "Android", EXE: "Windows", ZIP: "Archive" };
+  function renderShell() {
+    var top = document.getElementById("social-top");
+    if (top) {
+      links.forEach(function (link) {
+        var li = el("li");
+        var a = el("a", null, link.label);
+        a.href = link.url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        li.appendChild(a);
+        top.appendChild(li);
+      });
+    }
+
+    var meta = document.getElementById("nav-meta");
+    if (meta) meta.textContent = apps.length + " apps / " + posts.length + " posts";
+
+    var about = document.getElementById("about-text");
+    if (about) about.textContent = data.profile.about || "";
+
+    var year = document.getElementById("year");
+    if (year) year.textContent = String(new Date().getFullYear());
+
+    var list = document.getElementById("link-list");
+    if (list) {
+      links.forEach(function (link) {
+        var li = el("li");
+        var a = el("a", "link-anchor");
+        a.href = link.url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.appendChild(el("span", null, link.label));
+        a.appendChild(el("span", "link-arrow", "↗"));
+        li.appendChild(a);
+        list.appendChild(li);
+      });
+    }
+  }
 
   function appCard(app) {
     var card = el("article", "app-card");
-    card.dataset.kind = app.kind || "";
+    card.appendChild(el("span", "app-kind", app.kind || "FILE"));
+    card.appendChild(el("h3", "app-name", app.name));
+    card.appendChild(el("p", "app-desc", app.desc || ""));
 
-    var top = el("div", "app-top");
-    top.appendChild(el("h3", "app-name", app.name));
-    var badge = el("span", "badge mono", KIND_LABEL[app.kind] || app.kind || "File");
-    badge.dataset.kind = app.kind || "";
-    top.appendChild(badge);
-    card.appendChild(top);
-
-    if (app.desc) card.appendChild(el("p", "app-desc", app.desc));
-
-    var meta = el("dl", "app-meta mono");
-    [["Version", app.version], ["Size", app.size], ["আপডেট", niceDate(app.date)]].forEach(function (row) {
+    var meta = el("dl", "app-meta");
+    [["Version", app.version], ["Size", app.size], ["Released", fmtDate(app.date)]].forEach(function (row) {
       if (!row[1]) return;
-      var wrap = el("div", "meta-row");
+      var wrap = el("div");
       wrap.appendChild(el("dt", null, row[0]));
       wrap.appendChild(el("dd", null, row[1]));
       meta.appendChild(wrap);
     });
-    if (meta.children.length) card.appendChild(meta);
+    if (meta.childNodes.length) card.appendChild(meta);
 
     if (app.url) {
-      var a = el("a", "btn btn-primary btn-download", "ডাউনলোড");
-      a.href = app.url;
-      a.setAttribute("download", "");
-      a.rel = "noopener";
-      card.appendChild(a);
+      var btn = el("a", "btn btn-solid", "Download " + (app.kind || "file"));
+      btn.href = app.url;
+      btn.setAttribute("download", "");
+      card.appendChild(btn);
     } else {
-      var b = el("span", "btn btn-off", "লিংক যোগ হয়নি");
-      b.setAttribute("aria-disabled", "true");
-      card.appendChild(b);
+      card.appendChild(el("span", "btn btn-off", "Link coming soon"));
     }
     return card;
   }
 
   function renderApps() {
-    appList.textContent = "";
-    var shown = activeFilter === "ALL" ? apps : apps.filter(function (a) {
-      return (a.kind || "").toUpperCase() === activeFilter;
-    });
+    var grid = document.getElementById("app-grid");
+    if (!grid) return;
+    grid.textContent = "";
+
+    var shown = activeFilter === "ALL" ? apps : apps.filter(function (app) { return app.kind === activeFilter; });
 
     if (!shown.length) {
-      appList.appendChild(el("p", "empty", "এই ধরনের কোনো ফাইল এখনো নেই।"));
-      appList.appendChild(el("p", "empty empty-sub mono", "নতুন অ্যাপ যোগ করতে Qoder-কে বলুন — সাইট আপডেট করে দেবে।"));
-    } else {
-      shown.forEach(function (a) { appList.appendChild(appCard(a)); });
+      grid.appendChild(el("p", "empty", apps.length
+        ? "Nothing uploaded for this platform yet. Check back soon."
+        : "No apps listed yet. The first build lands here."));
+      return;
     }
-
-    var ready = apps.filter(function (a) { return !!a.url; }).length;
-    appsCount.textContent = apps.length + " টি · " + ready + " টি রেডি";
+    shown.forEach(function (app) { grid.appendChild(appCard(app)); });
   }
 
-  function buildFilters() {
-    var kinds = [];
-    apps.forEach(function (a) {
-      var k = (a.kind || "").toUpperCase();
-      if (k && kinds.indexOf(k) === -1) kinds.push(k);
-    });
-    if (kinds.length < 2) return;
+  function setFilter(kind) {
+    activeFilter = kind;
+    var buttons = document.querySelectorAll(".filter-btn");
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].classList.toggle("is-on", buttons[i].dataset.filter === kind);
+    }
+    renderApps();
+  }
 
-    var bar = el("div", "filter-bar mono");
-    bar.setAttribute("role", "group");
-    bar.setAttribute("aria-label", "অ্যাপ ফিল্টার");
-    ["ALL"].concat(kinds).forEach(function (k) {
-      var btn = el("button", "filter-btn" + (k === activeFilter ? " is-on" : ""),
-        k === "ALL" ? "সব" : (KIND_LABEL[k] || k));
+  function renderFilters() {
+    var holder = document.getElementById("filters");
+    if (!holder) return;
+    var kinds = [["ALL", "All"], ["APK", "Android"], ["EXE", "Windows"]];
+    kinds.forEach(function (kind) {
+      var btn = el("button", "filter-btn", kind[1]);
       btn.type = "button";
-      btn.addEventListener("click", function () {
-        activeFilter = k;
-        bar.querySelectorAll(".filter-btn").forEach(function (n) { n.classList.remove("is-on"); });
-        btn.classList.add("is-on");
-        renderApps();
+      btn.dataset.filter = kind[0];
+      if (kind[0] === activeFilter) btn.classList.add("is-on");
+      btn.addEventListener("click", function () { setFilter(kind[0]); });
+      holder.appendChild(btn);
+    });
+
+    var catLinks = document.querySelectorAll(".cat-link");
+    for (var i = 0; i < catLinks.length; i++) {
+      catLinks[i].addEventListener("click", function (event) {
+        setFilter(event.currentTarget.dataset.filter);
       });
-      bar.appendChild(btn);
-    });
-    appList.parentNode.insertBefore(bar, appList);
-  }
-
-  buildFilters();
-  renderApps();
-
-  /* ---------- posts ---------- */
-
-  var postList = document.getElementById("post-list");
-  var postsCount = document.getElementById("posts-count");
-
-  posts.forEach(function (p, i) {
-    var li = el("li", "post");
-    if (i === 0) li.classList.add("is-latest");
-
-    var aside = el("div", "post-aside");
-    aside.appendChild(el("time", "mono", niceDate(p.date)));
-    if (i === 0) aside.appendChild(el("span", "tag-new mono", "new"));
-    li.appendChild(aside);
-
-    var body = el("div", "post-body");
-    if (p.title) body.appendChild(el("h3", "post-title", p.title));
-    body.appendChild(el("p", "post-text", p.body || ""));
-    if (p.image) {
-      var img = el("img", "post-image");
-      img.src = p.image;
-      img.alt = p.title || "পোস্টের ছবি";
-      img.loading = "lazy";
-      body.appendChild(img);
     }
-    li.appendChild(body);
-    postList.appendChild(li);
-  });
+  }
 
-  postsCount.textContent = posts.length + " টি পোস্ট";
+  function renderPosts() {
+    var note = document.getElementById("posts-count");
+    if (note) note.textContent = posts.length ? pad(posts.length) + " entries" : "";
 
-  /* ---------- about + links ---------- */
+    var list = document.getElementById("post-list");
+    if (!list) return;
+    if (!posts.length) {
+      list.appendChild(el("li", "empty", "Nothing written yet."));
+      return;
+    }
 
-  document.getElementById("about-text").textContent = (D.profile && D.profile.about) || "";
-  var linkList = document.getElementById("link-list");
-  if (!links.length) {
-    linkList.appendChild(el("li", "empty", "সোশ্যাল লিঙ্ক এখনো যোগ করা হয়নি।"));
-  } else {
-    links.forEach(function (l) {
-      var li = el("li");
-      var a = el("span", "link-row", l.label);
-      a.appendChild(el("span", "mono link-arrow", "↗"));
-      var wrap = el("a", "link-anchor");
-      wrap.href = l.url;
-      wrap.rel = "noopener noreferrer";
-      wrap.appendChild(a);
-      li.appendChild(wrap);
-      linkList.appendChild(li);
+    posts.forEach(function (post, index) {
+      var li = el("li", "post");
+      var aside = el("div", "post-aside", fmtDate(post.date));
+      if (index === 0) aside.appendChild(el("span", "tag-new", "Latest"));
+      li.appendChild(aside);
+
+      var body = el("div");
+      body.appendChild(el("h3", "post-title", post.title));
+      body.appendChild(el("p", "post-text", post.body));
+      if (post.image) {
+        var img = el("img", "post-image");
+        img.src = post.image;
+        img.alt = post.title;
+        img.loading = "lazy";
+        body.appendChild(img);
+      }
+      li.appendChild(body);
+      li.appendChild(el("span", "post-num", pad(index + 1)));
+      list.appendChild(li);
     });
   }
 
-  document.getElementById("year").textContent = new Date().getFullYear();
+  renderShell();
+  renderFilters();
+  renderApps();
+  renderPosts();
 })();
