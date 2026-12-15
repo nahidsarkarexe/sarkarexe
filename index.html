@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saad — অ্যাপ ডাউনলোড ও পোস্ট</title>
+<meta name="description" content="Saad-এর নিজের হাতে বানানো অ্যাপের ডাউনলোড পেজ এবং ব্যক্তিগত পোস্টের সংগ্রহ।">
+<meta property="og:title" content="Saad — অ্যাপ ও পোস্ট">
+<meta property="og:description" content="নিজের হাতে বানানো অ্যাপ ডাউনলোড করুন, পড়ুন তার পোস্ট।">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0c0d'/%3E%3Ctext x='32' y='44' font-family='monospace' font-size='34' font-weight='700' fill='%23b8ff2e' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">মূল কনটেন্টে যান</a>
+
+<header class="topbar">
+  <a class="brand" href="#top">
+    <span class="brand-mark" aria-hidden="true">S</span>
+    <span class="brand-name">Saad</span>
+  </a>
+  <nav aria-label="প্রধান মেনু">
+    <a href="#apps">ডাউনলোড</a>
+    <a href="#posts">পোস্ট</a>
+    <a href="#about">যোগাযোগ</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <section class="hero" id="top">
+    <p class="eyebrow mono">maker · coder · blogger</p>
+    <h1 class="display">নিজের হাতে<br><em>বানানো</em> জিনিস</h1>
+    <p class="lede">এখানে আমার বানানো অ্যাপ সরাসরি ডাউনলোড করুন, আর পড়ুন আমার লেখা পোস্ট।</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#apps">অ্যাপ দেখুন</a>
+      <a class="btn btn-ghost" href="#posts">পোস্ট পড়ুন</a>
+    </div>
+  </section>
+
+  <section id="apps" class="section">
+    <div class="section-head">
+      <h2>ডাউনলোড</h2>
+      <p class="section-note mono" id="apps-count"></p>
+    </div>
+    <div class="app-grid" id="app-list"></div>
+  </section>
+
+  <section id="posts" class="section">
+    <div class="section-head">
+      <h2>পোস্ট</h2>
+      <p class="section-note mono" id="posts-count"></p>
+    </div>
+    <ol class="post-list" id="post-list"></ol>
+  </section>
+
+  <section id="about" class="section">
+    <div class="section-head">
+      <h2>আমার সম্পর্কে</h2>
+    </div>
+    <div class="about-grid">
+      <p class="about-text" id="about-text"></p>
+      <ul class="link-list" id="link-list" aria-label="সোশ্যাল লিঙ্ক"></ul>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <span class="mono">© <span id="year"></span> Saad</span>
+  <span class="mono footer-tag">তৈরি Qoder Sites-এ</span>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
