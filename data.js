@@ -6,9 +6,9 @@ window.SITE_DATA = {
       "আমি অ্যাপ বানাই — Android আর Windows দুটোরই। কোডিং আমার পেশা না, শখ। যা বানাই, এখানে ফ্রিতে দিই।" +
       " মাঝে মাঝে নিজের কাজ, ভাবনা আর শেখার কথা এখানে লিখি।",
     links: [
-      { label: "Facebook", url: "" },
-      { label: "YouTube", url: "" },
-      { label: "WhatsApp", url: "" }
+      { label: "Instagram", url: "https://www.instagram.com/elvinvoss12/" },
+      { label: "Facebook", url: "https://www.facebook.com/sarkarexe12/" },
+      { label: "Telegram", url: "https://t.me/sarkarexe" }
     ]
   },
 
