@@ -201,11 +201,10 @@
     });
   }
 
-  /* The hero film only downloads when motion is welcome and the hero is on screen. */
+  /* The film downloads only once the hero is on screen, so first paint stays light. */
   function initFilm() {
     var clip = document.querySelector(".hero-clip");
     if (!clip || !clip.dataset.src) return;
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     function start() {
       if (!clip.currentSrc) clip.src = clip.dataset.src;

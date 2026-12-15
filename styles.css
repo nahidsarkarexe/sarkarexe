@@ -412,6 +412,4 @@ img { max-width: 100%; display: block; }
     transition-duration: calc(var(--site-motion) * 0ms) !important;
     animation-duration: calc(var(--site-motion) * 0ms) !important;
   }
-  /* No motion requested: the film never loads, the graded still stands in for it. */
-  .hero-clip { display: none; }
 }
