@@ -201,7 +201,7 @@
     });
   }
 
-  /* The film downloads only once the hero is on screen, so first paint stays light. */
+  /* The hero is the first thing on the page, so the film starts right away; the observer only pauses it off screen. */
   function initFilm() {
     var clip = document.querySelector(".hero-clip");
     if (!clip || !clip.dataset.src) return;
@@ -213,12 +213,12 @@
       clip.classList.add("is-live");
     }
 
+    start();
+
     if (window.IntersectionObserver) {
       new IntersectionObserver(function (entries) {
         if (entries[0].isIntersecting) start(); else clip.pause();
       }, { threshold: 0.05 }).observe(clip.parentNode);
-    } else {
-      start();
     }
   }
 
