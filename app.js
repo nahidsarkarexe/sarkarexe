@@ -222,9 +222,186 @@
     }
   }
 
+  /* ---------- living layer ---------- */
+
+  /* Windows ships with animation off, so motion is a stated reader choice that persists,
+     and "calm" zeroes the movement without ever hiding a word. Saad asked for a living
+     site, so the lively default stands until someone reaches for the switch. */
+  var STORE_KEY = "sarkarexe-motion";
+  var revealNodes = [];
+  var layerReady = false;
+
+  function motionMode() {
+    try {
+      var saved = localStorage.getItem(STORE_KEY);
+      if (saved === "full" || saved === "calm") return saved;
+    } catch (e) {}
+    return "full";
+  }
+
+  function isFull() {
+    return document.documentElement.dataset.motion === "full";
+  }
+
+  function paintSwitch() {
+    var btn = document.getElementById("motion-switch");
+    if (!btn) return;
+    btn.setAttribute("aria-pressed", isFull() ? "true" : "false");
+    btn.title = isFull()
+      ? "Animations on — click to calm them"
+      : "Animations calm — click to turn them on";
+  }
+
+  function setMotion(mode, byUser) {
+    document.documentElement.dataset.motion = mode;
+    /* Only a real click counts as a choice: writing on every load would silently opt
+       reduced-motion visitors into parallax the second time they arrived. */
+    if (byUser) {
+      try { localStorage.setItem(STORE_KEY, mode); } catch (e) {}
+    }
+    paintSwitch();
+    if (mode === "full") enableLayer();
+  }
+
+  var REVEAL_GROUPS = [
+    ".cats .cat", ".statement-copy > *", ".statement-art", ".perk",
+    ".section-head", "#app-grid .app-card", ".post", ".about-grid > *", ".follow-head > *"
+  ];
+
+  function enableLayer() {
+    document.documentElement.classList.add("motion");
+    if (layerReady || !window.IntersectionObserver) return;
+
+    /* A zero-height viewport gets no observer callbacks at all — hiding content there would
+       strand it invisible, so nothing is hidden unless the page can actually be measured. */
+    if (!window.innerHeight) return;
+    layerReady = true;
+
+    REVEAL_GROUPS.forEach(function (sel, group) {
+      document.querySelectorAll(sel).forEach(function (node, i) {
+        node.dataset.rv = group % 2 ? "wipe" : "rise";
+        node.style.setProperty("--d", String(Math.min(i, 6)));
+        revealNodes.push(node);
+      });
+    });
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("rv-in");
+        io.unobserve(entry.target);
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+
+    revealNodes.forEach(function (node) { io.observe(node); });
+
+    /* A tab that was never painted gets no observer callback: show what is on screen anyway. */
+    setTimeout(function () {
+      revealNodes.forEach(function (node) {
+        if (node.getBoundingClientRect().top < window.innerHeight) node.classList.add("rv-in");
+      });
+    }, 2600);
+  }
+
+  function initScrollEngine() {
+    var nav = document.querySelector(".nav");
+    var line = document.querySelector(".ink-line");
+    var film = document.querySelector(".hero-film");
+    var hero = document.querySelector(".hero");
+    var queued = false;
+
+    function paint() {
+      queued = false;
+      if (!layerReady && isFull() && window.innerHeight) enableLayer();
+      var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+      var span = document.documentElement.scrollHeight - window.innerHeight;
+      if (line) line.style.setProperty("--p", span > 0 ? (y / span).toFixed(4) : "0");
+      if (nav) nav.classList.toggle("is-tight", y > 60);
+      if (film && hero && isFull()) {
+        var cap = hero.offsetHeight * 0.42;
+        film.style.setProperty("--py", Math.min(y * 0.26, cap).toFixed(1) + "px");
+      }
+    }
+
+    function onScroll() {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(paint);
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    window.addEventListener("pageshow", onScroll);
+    paint();
+  }
+
+  /* The misregistered ink plate drifts toward the pointer, like a bad press pass. */
+  function initPointerInk() {
+    var hero = document.querySelector(".hero");
+    var word = document.querySelector(".hero-word");
+    if (!hero || !word) return;
+    var nx = 0, ny = 0, queued = false;
+
+    function paint() {
+      queued = false;
+      word.style.setProperty("--mx", (nx * 7).toFixed(2) + "px");
+      word.style.setProperty("--my", (ny * 7).toFixed(2) + "px");
+    }
+
+    hero.addEventListener("pointermove", function (event) {
+      var box = hero.getBoundingClientRect();
+      nx = ((event.clientX - box.left) / box.width) * 2 - 1;
+      ny = ((event.clientY - box.top) / box.height) * 2 - 1;
+      if (!queued && isFull()) { queued = true; requestAnimationFrame(paint); }
+    }, { passive: true });
+
+    hero.addEventListener("pointerleave", function () {
+      nx = 0; ny = 0;
+      requestAnimationFrame(paint);
+    }, { passive: true });
+  }
+
+  var PLATE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ#%&*/+=<>?@0123456789";
+
+  function initPlateScramble() {
+    var word = document.querySelector(".hero-word");
+    if (!word) return;
+    var target = word.textContent.trim();
+    word.setAttribute("aria-label", target);
+    if (!isFull()) return;
+
+    var frame = 0, total = 26;
+    word.classList.add("is-scrambling");
+    var timer = setInterval(function () {
+      frame++;
+      var settled = Math.floor((target.length * frame) / total);
+      var out = "";
+      for (var i = 0; i < target.length; i++) {
+        out += i < settled ? target.charAt(i) : PLATE.charAt(Math.floor(Math.random() * PLATE.length));
+      }
+      word.textContent = out;
+      if (frame >= total) {
+        clearInterval(timer);
+        word.textContent = target;
+        word.classList.remove("is-scrambling");
+      }
+    }, 34);
+  }
+
   renderShell();
   renderFilters();
   renderApps();
   renderPosts();
   initFilm();
+
+  setMotion(motionMode());
+  var switchBtn = document.getElementById("motion-switch");
+  if (switchBtn) {
+    switchBtn.addEventListener("click", function () {
+      setMotion(isFull() ? "calm" : "full", true);
+    });
+  }
+  initScrollEngine();
+  initPointerInk();
+  initPlateScramble();
 })();

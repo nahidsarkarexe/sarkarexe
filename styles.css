@@ -12,6 +12,7 @@
   --site-type: 1;
   --site-motion: 1;
 
+  --ease: cubic-bezier(.22, 1, .36, 1);
   --ink: var(--site-fg);
   --paper: var(--site-bg);
   --gutter: clamp(20px, 5vw, 76px);
@@ -408,8 +409,171 @@ img { max-width: 100%; display: block; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after {
-    transition-duration: calc(var(--site-motion) * 0ms) !important;
-    animation-duration: calc(var(--site-motion) * 0ms) !important;
-  }
 }
+
+/* ---------- living layer: motion without changing the identity ---------- */
+
+/* Press texture. Sits above the page, never above interaction. */
+.grain {
+  position: fixed; inset: -50%; z-index: 50; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  opacity: .09; mix-blend-mode: multiply;
+  animation: grain-shift 7s steps(5) infinite;
+}
+@keyframes grain-shift {
+  0%   { transform: translate3d(0, 0, 0); }
+  20%  { transform: translate3d(-3%, 2%, 0); }
+  40%  { transform: translate3d(2%, -3%, 0); }
+  60%  { transform: translate3d(-2%, -2%, 0); }
+  80%  { transform: translate3d(3%, 1%, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+/* Scroll position as an inked rule. */
+.ink-line {
+  position: fixed; top: 0; left: 0; z-index: 45;
+  width: 100%; height: 2px; background: var(--ink);
+  transform: scaleX(var(--p, 0)); transform-origin: 0 50%;
+}
+
+/* Reveals only hide themselves once JS proves it is running. */
+.motion [data-rv] {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition: opacity calc(var(--slow) * 1.15) var(--ease), transform calc(var(--slow) * 1.15) var(--ease);
+  transition-delay: calc(var(--d, 0) * 65ms);
+}
+.motion [data-rv].rv-in { opacity: 1; transform: none; }
+.motion [data-rv="wipe"] { transform: translate3d(-24px, 0, 0); }
+
+/* ---------- nav: condenses into a floating plate ---------- */
+
+.nav { transition: padding var(--slow) var(--ease), background var(--slow) var(--ease); }
+.nav.is-tight {
+  padding-block: 10px;
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  box-shadow: 0 10px 30px -22px rgba(13, 13, 12, .8);
+}
+.nav.is-tight .wordmark { font-size: calc(17px * var(--site-type, 1)); }
+.nav.is-tight .nav-meta { opacity: .6; }
+.wordmark, .nav-meta { transition: font-size var(--slow) var(--ease), opacity var(--fast); }
+
+/* ---------- hero: depth, plate scramble, pointer-smudged ink ---------- */
+
+.hero { background: var(--paper) url("assets/fight.jpg") center / cover no-repeat; }
+.hero-film { transform: translate3d(0, var(--py, 0px), 0); will-change: transform; }
+.hero-clip { transform: scale(1.06); }
+
+.hero-word {
+  text-shadow:
+    calc(5px + var(--mx, 0px)) calc(5px + var(--my, 0px)) 0 rgba(13, 13, 12, .13),
+    calc(10px + var(--mx, 0px) * 2) calc(10px + var(--my, 0px) * 2) 0 rgba(13, 13, 12, .06);
+}
+.hero-word.is-scrambling { letter-spacing: -.01em; }
+.stack span { transition: transform var(--slow) var(--ease); }
+.stack span:hover { transform: translateX(7px); }
+
+/* ---------- ticker band ---------- */
+
+.ticker {
+  overflow: hidden; border-block: 1px solid var(--ink);
+  background: var(--paper); padding: 15px 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.ticker-track {
+  display: flex; width: max-content; gap: 0;
+  animation: ticker-run 34s linear infinite;
+  will-change: transform;
+}
+.ticker-rev .ticker-track { animation-direction: reverse; animation-duration: 44s; }
+.ticker:hover .ticker-track { animation-play-state: paused; }
+.ticker-item {
+  display: inline-flex; align-items: center; gap: 30px; padding-right: 30px;
+  font-size: calc(12px * var(--site-type, 1)); font-weight: 700;
+  letter-spacing: .26em; text-transform: uppercase; white-space: nowrap;
+}
+.ticker-item::after { content: "\2735"; color: var(--site-muted); letter-spacing: 0; }
+@keyframes ticker-run { to { transform: translate3d(-50%, 0, 0); } }
+
+/* ---------- buttons: ink sheen sweeps across the plate ---------- */
+
+.btn { position: relative; overflow: hidden; isolation: isolate; }
+.btn::after {
+  content: ""; position: absolute; top: -60%; left: -120%; z-index: 1;
+  width: 55%; height: 220%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(244, 242, 239, .55), transparent);
+  transform: skewX(-18deg); transition: left calc(var(--slow) * 1.3) var(--ease);
+}
+.btn:hover::after { left: 165%; }
+
+/* ---------- app cards: the ink wipes up instead of snapping ---------- */
+
+.app-card {
+  position: relative; isolation: isolate; overflow: hidden;
+  transition: transform var(--slow) var(--ease), color var(--slow) var(--ease);
+}
+.app-card::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ink);
+  clip-path: polygon(0 100%, 0 100%, 100% 100%, 100% 100%);
+  transition: clip-path calc(var(--slow) * 1.5) var(--ease);
+}
+.app-card:hover { background: transparent; color: var(--site-on-accent); }
+.app-card:hover::before { clip-path: polygon(0 0, 0 100%, 100% 100%, 100% 0); }
+.app-card > * { position: relative; }
+.app-card:hover { transform: translateY(-3px); }
+
+/* ---------- posts + follow rows: movement on the edge, not the layout ---------- */
+
+.post { transition: padding-left var(--fast) var(--ease), background var(--fast); }
+.post:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.post-num { transition: transform var(--slow) var(--ease), color var(--fast); }
+.post:hover .post-num { transform: translateX(-8px); color: var(--ink); }
+
+.link-row { position: relative; }
+.link-row::after {
+  content: ""; position: absolute; left: 0; bottom: -1px; height: 1px; width: 100%;
+  background: var(--site-on-accent); transform: scaleX(0); transform-origin: 0 50%;
+  transition: transform var(--slow) var(--ease);
+}
+.link-row:hover::after { transform: scaleX(1); }
+.link-go { transition: background var(--fast) var(--ease), color var(--fast), letter-spacing var(--fast); }
+.link-row:hover .link-go { background: var(--site-on-accent); color: var(--ink); letter-spacing: .26em; }
+
+.cat-thumb { position: relative; overflow: hidden; }
+.cat-thumb::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(150deg, transparent 40%, rgba(244, 242, 239, .18));
+  transform: translateY(101%); transition: transform var(--slow) var(--ease);
+}
+.cat:hover .cat-thumb::after { transform: translateY(0); }
+
+/* ---------- footer mark breathes ---------- */
+
+.footer-mark { animation: mark-breathe 9s ease-in-out infinite; }
+@keyframes mark-breathe {
+  0%, 100% { letter-spacing: -.01em; opacity: 1; }
+  50%      { letter-spacing: .015em; opacity: .9; }
+}
+
+/* ---------- motion switch: reduces, never removes the content ---------- */
+
+html[data-motion="calm"] { --site-motion: 0; }
+html[data-motion="calm"] .grain,
+html[data-motion="calm"] .ticker-track,
+html[data-motion="calm"] .footer-mark { animation: none; }
+html[data-motion="calm"] .grain { opacity: .05; }
+html[data-motion="calm"] .hero-film { transform: none; }
+
+.motion-switch {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: none; border: 0; padding: 0; cursor: pointer; color: inherit;
+  font-family: inherit; font-size: calc(10px * var(--site-type, 1));
+  letter-spacing: .18em; text-transform: uppercase;
+}
+.motion-dot {
+  width: 7px; height: 7px; border: 1px solid currentColor;
+  transition: background var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
+}
+html[data-motion="full"] .motion-dot { background: currentColor; box-shadow: 0 0 0 3px rgba(244, 242, 239, .18); }
+.motion-switch:hover { text-decoration: underline; text-underline-offset: 4px; }
